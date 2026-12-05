@@ -1,0 +1,29 @@
+# Veröffentlicht app/ auf GitHub Pages. js/config.js wird aus Repository-Variablen erzeugt,
+# damit keine Zugangsdaten im Quellcode stehen.
+# Benötigt (Settings → Secrets and variables → Actions → Variables):
+#   SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY
+name: Pages
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: config.js erzeugen
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          test -n "$URL" && test -n "$KEY" || { echo "SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY fehlen"; exit 1; }
+          printf "export default {\n  supabaseUrl: '%s',\n  supabaseKey: '%s',\n  childEmailDomain: 'kinder.lernheld.invalid',\n};\n" "$URL" "$KEY" > app/js/config.js
+          rm -f app/.demo-login.js
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: app }
+      - id: d
+        uses: actions/deploy-pages@v4
