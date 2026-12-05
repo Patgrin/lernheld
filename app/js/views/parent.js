@@ -445,9 +445,9 @@ export async function parentAdmin(view, { onLogout }) {
   const ppb = h('input', { type: 'number', min: 1, value: rule.time_points_per_block });
   const blk = h('input', { type: 'number', min: 1, value: Math.round(rule.time_block_seconds / 60) });
   const gradeInputs = {};
-  const gradeTable = h('table', { class: 'tbl' }, h('thead', null, h('tr', null, h('th', null, ''), ...[1, 2, 3, 4, 5].map((g) => h('th', null, `Note ${g}`)))),
+  const gradeTable = h('table', { class: 'tbl' }, h('thead', null, h('tr', null, h('th', null, ''), ...[1, 2, 3].map((g) => h('th', null, `Note ${g}`)))),
     h('tbody', null, Object.keys(KIND_LABEL).map((k) => h('tr', null, h('td', null, KIND_LABEL[k]),
-      ...[0, 1, 2, 3, 4].map((i) => h('td', null, gradeInputs[`${k}${i}`] = h('input', { type: 'number', min: 0, step: 50, value: rule.grade_points[k][i], class: 'num' })))))));
+      ...[0, 1, 2].map((i) => h('td', null, gradeInputs[`${k}${i}`] = h('input', { type: 'number', min: 0, step: 50, value: rule.grade_points[k][i], class: 'num' })))))));
   const lead = h('input', { type: 'number', min: 1, max: 60, value: f.default_lead_days });
   const longMin = h('input', { type: 'number', min: 30, value: Math.round(f.long_session_seconds / 60) });
   const pauseMin = h('input', { type: 'number', min: 5, max: 120, value: f.pause_hint_minutes });
@@ -470,7 +470,7 @@ export async function parentAdmin(view, { onLogout }) {
       h('div', { class: 'row wrap' }, field('Punkte', ppb), h('span', { class: 'lbl' }, 'je'), field('Minuten Lernzeit', blk)),
       gradeTable,
       action('Neue Regelversion speichern', async () => {
-        const gp = Object.fromEntries(Object.keys(KIND_LABEL).map((k) => [k, [0, 1, 2, 3, 4].map((i) => Math.max(0, Math.round(+gradeInputs[`${k}${i}`].value)))]));
+        const gp = Object.fromEntries(Object.keys(KIND_LABEL).map((k) => [k, [0, 1, 2, 3, 4].map((i) => (i < 3 ? Math.max(0, Math.round(+gradeInputs[`${k}${i}`].value)) : rule.grade_points[k][i] ?? 0))]));
         if (!(await confirmDialog('Neue Regelversion für künftige Einträge speichern?'))) return;
         await call('set_reward_rules', { p_points_per_block: Math.round(+ppb.value), p_block_minutes: Math.round(+blk.value), p_grade_points: gp });
         toast('Regeln gespeichert', 'ok'); reload();

@@ -79,14 +79,14 @@ export function ruleExplanation(rule) {
   if (!rule) return null;
   const min = Math.round(rule.time_block_seconds / 60);
   const g = rule.grade_points;
-  const row = (k) => h('tr', null, h('td', null, KIND_LABEL[k]), ...[0, 1, 2].map((i) => h('td', null, fmtPoints(g[k][i]))), h('td', null, fmtPoints(g[k][3])));
+  const row = (k) => h('tr', null, h('td', null, KIND_LABEL[k]), ...[0, 1, 2].map((i) => h('td', null, fmtPoints(g[k][i]))));
   return h('div', { class: 'rules' },
     h('p', null, h('b', null, `${rule.time_points_per_block} Punkte je ${min} Minuten`), ' bestätigter Lernzeit. Pausen zählen nicht. ',
       'Kurze Einheiten werden zusammengezählt – keine Minute geht verloren, auch nicht über Nacht oder am Wochenende. ',
       h('b', null, 'Es gibt keine Obergrenze.')),
     h('p', null, '1.000 Punkte = 10 €. Ein Punkt ist ein Cent. Ab 1.000 Punkten kannst du eine Auszahlung anfragen.'),
     h('table', { class: 'tbl' },
-      h('thead', null, h('tr', null, h('th', null, 'Note'), h('th', null, '1'), h('th', null, '2'), h('th', null, '3'), h('th', null, '4/5'))),
+      h('thead', null, h('tr', null, h('th', null, 'Note'), h('th', null, '1'), h('th', null, '2'), h('th', null, '3'))),
       h('tbody', null, ['schularbeit', 'test', 'portfolio', 'referat'].map(row))),
     h('p', { class: 'muted' }, 'Für schlechte Noten wird nichts abgezogen. Lernen bleibt belohnt, auch wenn die Note enttäuscht. ',
       'Punkte gibt es erst, wenn ein Elternteil deine Einheit freigegeben hat. Fotos sind Dokumentation – es gibt keine automatische Bewertung.'));
