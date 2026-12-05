@@ -491,7 +491,7 @@ export async function achievementForm(view, { id }) {
   }
 
   let kind = a?.kind ?? examPre?.kind ?? 'schularbeit';
-  let grade = a?.grade ?? null;
+  let grade = a?.grade != null && a.grade <= 3 ? a.grade : null;
   let ungraded = a?.ungraded ?? false;
   const subjSel = select(state.subjects.map((s) => [s.id, s.name]), a?.subject_id ?? examPre?.subject_id ?? state.subjects[0]?.id);
   const title = h('input', { value: a?.title ?? examPre?.title ?? '', maxlength: 80, placeholder: 'z. B. 2. Schularbeit' });
@@ -502,7 +502,7 @@ export async function achievementForm(view, { id }) {
   const preview = h('div', { class: 'preview' });
   const renderSel = () => {
     kindBox.replaceChildren(...Object.entries(KIND_LABEL).map(([k, l]) => h('button', { type: 'button', class: `chip-btn ${kind === k ? 'on' : ''}`, onclick: () => { kind = k; if (!['portfolio', 'referat'].includes(k)) ungraded = false; renderSel(); } }, l)));
-    gradeBox.replaceChildren(...[1, 2, 3, 4, 5].map((g) => h('button', { type: 'button', class: `grade g${g} ${grade === g && !ungraded ? 'on' : ''}`, onclick: () => { grade = g; ungraded = false; renderSel(); } }, g)),
+    gradeBox.replaceChildren(...[1, 2, 3].map((g) => h('button', { type: 'button', class: `grade g${g} ${grade === g && !ungraded ? 'on' : ''}`, onclick: () => { grade = g; ungraded = false; renderSel(); } }, g)),
       ['portfolio', 'referat'].includes(kind) ? h('button', { type: 'button', class: `chip-btn ${ungraded ? 'on' : ''}`, onclick: () => { ungraded = true; grade = null; renderSel(); } }, 'unbenotet') : null);
     const pts = ungraded ? null : gradePoints(state.rule, kind, grade);
     preview.replaceChildren(ungraded ? h('span', null, 'Unbenotet: Deine Eltern legen eine Belohnung fest.')
